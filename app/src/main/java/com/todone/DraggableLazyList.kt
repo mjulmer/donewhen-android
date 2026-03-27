@@ -63,10 +63,10 @@ import kotlinx.coroutines.launch
  * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/foundation/foundation/integration-tests/foundation-demos/src/main/java/androidx/compose/foundation/demos/LazyColumnDragAndDropDemo.kt
  */
 
-@Preview
 @Composable
-fun LazyColumnDragAndDropDemo() {
-    var list by remember { mutableStateOf(List(50) { it }) }
+fun LazyColumnDragAndDropDemo(startingList: List<String>) {
+//    val startingList = listOf("Ear oil", "Heartworm meds", "Played guitar")
+    var list by remember { mutableStateOf(startingList )}
 
     val listState = rememberLazyListState()
     val dragDropState =
@@ -85,7 +85,9 @@ fun LazyColumnDragAndDropDemo() {
                 Card(elevation = CardDefaults.cardElevation(
                     defaultElevation = 0.dp, draggedElevation = 4.dp
                 )) {
-                    Text("Item $item", Modifier.fillMaxWidth().padding(20.dp))
+                    Text(item, Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp))
                 }
             }
         }
@@ -231,11 +233,15 @@ fun LazyItemScope.DraggableItem(
     val dragging = index == dragDropState.draggingItemIndex
     val draggingModifier =
         if (dragging) {
-            Modifier.zIndex(1f).graphicsLayer { translationY = dragDropState.draggingItemOffset }
+            Modifier
+                .zIndex(1f)
+                .graphicsLayer { translationY = dragDropState.draggingItemOffset }
         } else if (index == dragDropState.previousIndexOfDraggedItem) {
-            Modifier.zIndex(1f).graphicsLayer {
-                translationY = dragDropState.previousItemOffset.value
-            }
+            Modifier
+                .zIndex(1f)
+                .graphicsLayer {
+                    translationY = dragDropState.previousItemOffset.value
+                }
         } else {
             Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
         }
