@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,11 +20,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.todone.ui.TodoViewModel
 import com.todone.ui.theme.TodoneTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val viewModel: TodoViewModel by viewModels()
+
         enableEdgeToEdge()
         setContent {
             TodoneTheme {
@@ -41,7 +47,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }) { innerPadding ->
                     Greeting(
-                        name = "Android",
+                        viewModel,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -51,7 +57,6 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    val startingList = listOf("Ear oil", "Heartworm meds", "Played guitar")
-    LazyColumnDragAndDropDemo(startingList)
+fun Greeting(viewModel: TodoViewModel, modifier: Modifier = Modifier) {
+    LazyColumnDragAndDropDemo(viewModel.uiState.collectAsStateWithLifecycle().value.todoList)
 }
