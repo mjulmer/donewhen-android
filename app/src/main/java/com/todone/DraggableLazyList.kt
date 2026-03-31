@@ -54,8 +54,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.todone.ui.TodoViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -64,9 +67,13 @@ import kotlinx.coroutines.launch
  */
 
 @Composable
-fun LazyColumnDragAndDropDemo(startingList: List<String>) {
-//    val startingList = listOf("Ear oil", "Heartworm meds", "Played guitar")
-    var list by remember { mutableStateOf(startingList )}
+fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel) {
+    val startingList = viewModel.uiState.collectAsStateWithLifecycle().value
+    // TODO: don't use remember for the state except to track positions during
+    // drag.
+    var list by remember { mutableStateOf(startingList) }
+    LaunchedEffect(startingList) { list = startingList }
+
 
     val listState = rememberLazyListState()
     val dragDropState =
@@ -80,14 +87,18 @@ fun LazyColumnDragAndDropDemo(startingList: List<String>) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        itemsIndexed(list, key = { _, item -> item }) { index, item ->
+        itemsIndexed(list, key = { _, item -> item.id }) { index, item ->
             DraggableItem(dragDropState, index) { isDragging ->
-                Card(elevation = CardDefaults.cardElevation(
-                    defaultElevation = 0.dp, draggedElevation = 4.dp
-                )) {
-                    Text(item, Modifier
-                        .fillMaxWidth()
-                        .padding(20.dp))
+                Card(
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 0.dp, draggedElevation = 4.dp
+                    )
+                ) {
+                    Text(
+                        item.text, Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp)
+                    )
                 }
             }
         }
@@ -195,8 +206,10 @@ internal constructor(
                 when {
                     draggingItemDraggedDelta > 0 ->
                         (endOffset - state.layoutInfo.viewportEndOffset).coerceAtLeast(0f)
+
                     draggingItemDraggedDelta < 0 ->
                         (startOffset - state.layoutInfo.viewportStartOffset).coerceAtMost(0f)
+
                     else -> 0f
                 }
             if (overscroll != 0f) {
