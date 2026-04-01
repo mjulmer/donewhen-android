@@ -14,8 +14,13 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.todone.ui.NewTaskDialog
 import com.todone.ui.TodoViewModel
 import com.todone.ui.theme.TodoneTheme
 
@@ -27,32 +32,36 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TodoneTheme {
-                Scaffold(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = 10.dp),
-                    floatingActionButton = {
-                        FloatingActionButton(
-                            onClick = {
-                                viewModel.addTodo("New todo")
-                            },
-                            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
-
-                            ) {
-                            Icon(Icons.Filled.Add, "Floating action button.")
-                        }
-                    }) { innerPadding ->
-                    Greeting(
-                        viewModel,
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                AppScreen(viewModel)
             }
         }
     }
 }
 
 @Composable
-fun Greeting(viewModel: TodoViewModel, modifier: Modifier = Modifier) {
-    LazyColumnDragAndDropDemo(viewModel)
+fun AppScreen(viewModel: TodoViewModel) {
+    var showDialog by remember { mutableStateOf(false) }
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(top = 10.dp),
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    showDialog = true
+                },
+                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
+
+                ) {
+                Icon(Icons.Filled.Add, "Floating action button.")
+            }
+        }) { innerPadding ->
+        if (showDialog) {
+            NewTaskDialog(viewModel, { showDialog = false }, {
+                showDialog = false
+            })
+        }
+
+        LazyColumnDragAndDropDemo(viewModel)
+    }
 }
