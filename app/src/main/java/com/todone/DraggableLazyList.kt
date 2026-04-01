@@ -66,6 +66,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.todone.ui.TaskCard
 import com.todone.ui.TodoViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -102,49 +103,7 @@ fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boo
     ) {
         itemsIndexed(list, key = { _, item -> item.id }) { index, item ->
             DraggableItem(dragDropState, index) { isDragging ->
-                Card(
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 0.dp, draggedElevation = 4.dp
-                    )
-                ) {
-                    Row {
-                        // TODO: add a nice animation on click
-                        Checkbox(
-                            checked = false,
-                            onCheckedChange = { viewModel.addDate(item.id, LocalDate.now()) },
-                            Modifier.align(Alignment.CenterVertically)
-                        )
-                        Column(
-                            Modifier
-                                .fillMaxWidth(0.8f)
-                                .padding(20.dp)
-                        ) {
-                            Text(
-                                item.text,
-                            )
-                            if (!useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
-                                Text(
-                                    item.datescompleted.dates.last().toString(),
-                                    Modifier.padding(top = 10.dp)
-                                )
-                            }
-                        }
-                        if (useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
-                            Text(item.datescompleted.dates.last().toString())
-                        }
-                        if (!useTwoColumnDisplay) {
-                            IconButton(
-                                { println("show details") },
-                                Modifier.align(Alignment.CenterVertically)
-                            ) {
-                                Icon(
-                                    Icons.Default.MoreVert,
-                                    contentDescription = "See task details",
-                                )
-                            }
-                        }
-                    }
-                }
+                TaskCard(item, viewModel, useTwoColumnDisplay)
             }
         }
     }
