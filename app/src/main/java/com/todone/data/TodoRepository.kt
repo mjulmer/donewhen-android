@@ -22,13 +22,23 @@ data class DatesHolder(
     val dates: List<LocalDate>,
 )
 
+data class TasksHolder(
+    val taskIds: List<String>,
+)
+
 @Entity(tableName = "todo_data")
 data class TodoEntity(
     @PrimaryKey val id: String,
     val text: String,
     val notes: String,
-    val categoryid: String,
     val datescompleted: DatesHolder,
+)
+
+@Entity(tableName = "category_data")
+data class CategoryEntity(
+    @PrimaryKey val id: String,
+    val text: String,
+    val tasks: TasksHolder,
 )
 
 class Converters {
@@ -47,6 +57,19 @@ class Converters {
     fun serializeDates(datesHolder: DatesHolder): String {
         return datesHolder.dates.joinToString(",") { it.format(formatter) }
     }
+
+    @TypeConverter
+    fun deserializeTaskIds(value: String): TasksHolder {
+        if (value.isEmpty()) {
+            return TasksHolder(emptyList())
+        }
+        return TasksHolder(value.split(","))
+    }
+
+    @TypeConverter
+    fun serializeTaskIds(tasksHolder: TasksHolder): String {
+        return tasksHolder.taskIds.joinToString(",")
+    }
 }
 
 @Dao
@@ -61,11 +84,30 @@ interface TodoDao {
     fun upsertTodo(vararg todos: TodoEntity)
 }
 
+@Dao
+interface CategoryDao {
+    @Query("SELECT * FROM category_data")
+    fun getCategories(): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM category_data WHERE id = :categoryid")
+    fun getCategory(categoryid: String): CategoryEntity?
+
+    @Upsert
+    fun upsertCategory(categoryEntity: CategoryEntity)
+}
+
 class TodoRepository(val context: Context) {
-    @Database(entities = [TodoEntity::class], version = 1)
+    // TODO: export schema once the schema is finalized
+    // https://stackoverflow.com/questions/44322178/room-schema-export-directory-is-not-provided-to-the-annotation-processor-so-we
+    @Database(
+        entities = [TodoEntity::class, CategoryEntity::class],
+        version = 1,
+        exportSchema = false
+    )
     @TypeConverters(Converters::class)
     abstract class AppDatabase : RoomDatabase() {
         abstract fun todoDao(): TodoDao
+        abstract fun categoryDao(): CategoryDao
     }
 
     val db = Room.databaseBuilder(
@@ -74,33 +116,46 @@ class TodoRepository(val context: Context) {
     ).build()
 
     val todoDao = db.todoDao()
+    val categoryDao = db.categoryDao()
 
     fun getTodos(): Flow<List<TodoEntity>> {
         return todoDao.getAllTodos()
     }
 
-    fun addNewTodo(newTodoText: String) {
+    fun addNewTodo(newTodoText: String, categoryid: String) {
+        val newUUID = UUID.randomUUID().toString()
         todoDao.upsertTodo(
             TodoEntity(
-                UUID.randomUUID().toString(),
+                newUUID,
                 newTodoText,
                 "",
-                "uncategorized",
                 DatesHolder(emptyList())
             )
         )
+        val category = getCategoryOrDefault(categoryid)
+        categoryDao.upsertCategory(category.copy(tasks = TasksHolder(category.tasks.taskIds + newUUID)))
+
     }
 
     fun addDate(id: String, date: LocalDate) {
         val task = todoDao.getTodo(id)
-        todoDao.upsertTodo(
-            TodoEntity(
-                task.id,
-                task.text,
-                task.notes,
-                task.categoryid,
-                DatesHolder(task.datescompleted.dates + date)
-            )
+        todoDao.upsertTodo(task.copy(datescompleted = DatesHolder(task.datescompleted.dates + date)))
+    }
+
+    fun getCategories(): Flow<List<CategoryEntity>> {
+        return categoryDao.getCategories()
+    }
+
+    fun updateTasksInCategory(categoryid: String, taskIds: List<String>) {
+        val category = getCategoryOrDefault(categoryid)
+        categoryDao.upsertCategory(category.copy(tasks = TasksHolder(taskIds)))
+    }
+
+    private fun getCategoryOrDefault(categoryid: String): CategoryEntity {
+        return categoryDao.getCategory(categoryid) ?: CategoryEntity(
+            categoryid,
+            if (categoryid == "uncategorized") "Uncategorized" else "New Category",
+            TasksHolder(emptyList<String>())
         )
     }
 }

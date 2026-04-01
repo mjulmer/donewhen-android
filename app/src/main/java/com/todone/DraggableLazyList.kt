@@ -82,17 +82,26 @@ import java.time.LocalDate
 
 @Composable
 fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boolean) {
-    val startingList = viewModel.uiState.collectAsStateWithLifecycle().value
+    val categories = viewModel.categoriesState.collectAsStateWithLifecycle().value
+    val allTodos = viewModel.tasksState.collectAsStateWithLifecycle().value
+    if (categories.isEmpty()) {
+        return
+    }
+    println(categories)
+    println(allTodos)
+    val uncategorizedTasks = categories[0].tasks.taskIds
     // TODO: don't use remember for the state except to track positions during
     // drag.
-    var list by remember { mutableStateOf(startingList) }
-    LaunchedEffect(startingList) { list = startingList }
+    var list by remember { mutableStateOf(uncategorizedTasks) }
+    LaunchedEffect(uncategorizedTasks) { list = uncategorizedTasks }
 
 
     val listState = rememberLazyListState()
     val dragDropState =
         rememberDragDropState(listState) { fromIndex, toIndex ->
             list = list.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+            // TODO pull this out into a lambda that the draggable list takes as a parameter
+            viewModel.updateTaskOrder(categories[0].id, list)
         }
 
     LazyColumn(
@@ -101,9 +110,11 @@ fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boo
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        itemsIndexed(list, key = { _, item -> item.id }) { index, item ->
-            DraggableItem(dragDropState, index) { isDragging ->
-                TaskCard(item, viewModel, useTwoColumnDisplay)
+        itemsIndexed(list, key = { _, item -> item }) { index, item ->
+            allTodos.find { it.id == item }?.let { task ->
+                DraggableItem(dragDropState, index) { isDragging ->
+                    TaskCard(task, viewModel, useTwoColumnDisplay)
+                }
             }
         }
     }

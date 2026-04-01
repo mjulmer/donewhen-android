@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.todone.data.CategoryEntity
 import com.todone.data.TodoEntity
 import com.todone.data.TodoRepository
 import kotlinx.coroutines.CoroutineScope
@@ -18,16 +19,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-data class UiState(
-    val todoList: List<String>,
-)
-
 class TodoViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = TodoRepository(application)
 
     private val coroutineScope = CoroutineScope(Job())
 
-    val uiState: StateFlow<List<TodoEntity>> = repository.getTodos().stateIn(
+    val tasksState: StateFlow<List<TodoEntity>> = repository.getTodos().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(),
+        initialValue = emptyList()
+    )
+
+    val categoriesState: StateFlow<List<CategoryEntity>> = repository.getCategories().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(),
         initialValue = emptyList()
@@ -35,7 +38,13 @@ class TodoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addTodo(todo: String) {
         coroutineScope.launch {
-            repository.addNewTodo(todo)
+            repository.addNewTodo(todo, "uncategorized")
+        }
+    }
+
+    fun updateTaskOrder(categoryid: String, taskIds: List<String>) {
+        coroutineScope.launch {
+            repository.updateTasksInCategory(categoryid, taskIds)
         }
     }
 
