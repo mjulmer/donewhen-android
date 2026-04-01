@@ -20,12 +20,16 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,9 +38,13 @@ import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,8 +55,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
@@ -61,13 +71,14 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+
 /**
  * Based on demo code from
  * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/foundation/foundation/integration-tests/foundation-demos/src/main/java/androidx/compose/foundation/demos/LazyColumnDragAndDropDemo.kt
  */
 
 @Composable
-fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel) {
+fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boolean) {
     val startingList = viewModel.uiState.collectAsStateWithLifecycle().value
     // TODO: don't use remember for the state except to track positions during
     // drag.
@@ -89,16 +100,30 @@ fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel) {
     ) {
         itemsIndexed(list, key = { _, item -> item.id }) { index, item ->
             DraggableItem(dragDropState, index) { isDragging ->
+
                 Card(
                     elevation = CardDefaults.cardElevation(
                         defaultElevation = 0.dp, draggedElevation = 4.dp
                     )
                 ) {
-                    Text(
-                        item.text, Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp)
-                    )
+                    Row {
+                        Text(
+                            item.text, Modifier
+                                .fillMaxWidth(0.8f)
+                                .padding(20.dp)
+                        )
+                        if (!useTwoColumnDisplay) {
+                            IconButton(
+                                { println("show details") },
+                                Modifier.align(Alignment.CenterVertically)
+                            ) {
+                                Icon(
+                                    Icons.Default.MoreVert,
+                                    contentDescription = "See task details",
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

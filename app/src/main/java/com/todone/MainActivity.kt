@@ -13,6 +13,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.todone.ui.NewTaskDialog
 import com.todone.ui.TodoViewModel
 import com.todone.ui.theme.TodoneTheme
@@ -41,6 +43,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppScreen(viewModel: TodoViewModel) {
     var showDialog by remember { mutableStateOf(false) }
+    val windowSizeClass =
+        currentWindowAdaptiveInfo(supportLargeAndXLargeWidth = true).windowSizeClass
+    val useTwoColumnDisplay =
+        windowSizeClass.isWidthAtLeastBreakpoint(
+            WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
+        )
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -62,6 +70,6 @@ fun AppScreen(viewModel: TodoViewModel) {
             })
         }
 
-        LazyColumnDragAndDropDemo(viewModel)
+        LazyColumnDragAndDropDemo(viewModel, useTwoColumnDisplay)
     }
 }
