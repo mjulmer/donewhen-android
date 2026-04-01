@@ -112,6 +112,9 @@ fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boo
                                 .fillMaxWidth(0.8f)
                                 .padding(20.dp)
                         )
+                        if (useTwoColumnDisplay && item.datescompleted.dates.isEmpty()) {
+                            Text(item.datescompleted.dates.last().toString())
+                        }
                         if (!useTwoColumnDisplay) {
                             IconButton(
                                 { println("show details") },
