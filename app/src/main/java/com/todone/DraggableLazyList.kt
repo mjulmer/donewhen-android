@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CardElevation
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -70,6 +71,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 
 /**
@@ -100,19 +102,34 @@ fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boo
     ) {
         itemsIndexed(list, key = { _, item -> item.id }) { index, item ->
             DraggableItem(dragDropState, index) { isDragging ->
-
                 Card(
                     elevation = CardDefaults.cardElevation(
                         defaultElevation = 0.dp, draggedElevation = 4.dp
                     )
                 ) {
                     Row {
-                        Text(
-                            item.text, Modifier
+                        // TODO: add a nice animation on click
+                        Checkbox(
+                            checked = false,
+                            onCheckedChange = { viewModel.addDate(item.id, LocalDate.now()) },
+                            Modifier.align(Alignment.CenterVertically)
+                        )
+                        Column(
+                            Modifier
                                 .fillMaxWidth(0.8f)
                                 .padding(20.dp)
-                        )
-                        if (useTwoColumnDisplay && item.datescompleted.dates.isEmpty()) {
+                        ) {
+                            Text(
+                                item.text,
+                            )
+                            if (!useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
+                                Text(
+                                    item.datescompleted.dates.last().toString(),
+                                    Modifier.padding(top = 10.dp)
+                                )
+                            }
+                        }
+                        if (useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
                             Text(item.datescompleted.dates.last().toString())
                         }
                         if (!useTwoColumnDisplay) {

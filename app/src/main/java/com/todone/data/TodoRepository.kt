@@ -32,7 +32,7 @@ data class TodoEntity(
 )
 
 class Converters {
-    var formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/mm/yyyy")
+    var formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
     @TypeConverter
     fun deserializeDates(value: String): DatesHolder {
@@ -53,6 +53,9 @@ class Converters {
 interface TodoDao {
     @Query("SELECT * FROM todo_data")
     fun getAllTodos(): Flow<List<TodoEntity>>
+
+    @Query("SELECT * FROM todo_data WHERE id = :id")
+    fun getTodo(id: String): TodoEntity
 
     @Upsert
     fun upsertTodo(vararg todos: TodoEntity)
@@ -84,6 +87,19 @@ class TodoRepository(val context: Context) {
                 "",
                 "uncategorized",
                 DatesHolder(emptyList())
+            )
+        )
+    }
+
+    fun addDate(id: String, date: LocalDate) {
+        val task = todoDao.getTodo(id)
+        todoDao.upsertTodo(
+            TodoEntity(
+                task.id,
+                task.text,
+                task.notes,
+                task.categoryid,
+                DatesHolder(task.datescompleted.dates + date)
             )
         )
     }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 data class UiState(
     val todoList: List<String>,
@@ -35,6 +36,12 @@ class TodoViewModel(application: Application) : AndroidViewModel(application) {
     fun addTodo(todo: String) {
         coroutineScope.launch {
             repository.addNewTodo(todo)
+        }
+    }
+
+    fun addDate(id: String, date: LocalDate) {
+        coroutineScope.launch {
+            repository.addDate(id, date)
         }
     }
 
