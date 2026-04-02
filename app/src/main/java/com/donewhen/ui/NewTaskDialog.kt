@@ -24,7 +24,7 @@ import androidx.compose.ui.window.Dialog
 
 @Composable
 fun NewTaskDialog(
-    viewModel: TodoViewModel,
+    viewModel: TaskViewModel,
     onDismissRequest: () -> Unit,
     onConfirmation: () -> Unit,
 ) {
@@ -63,7 +63,7 @@ fun NewTaskDialog(
                     }
                     TextButton(
                         onClick = {
-                            viewModel.addTodo(inputValue)
+                            viewModel.addTask(inputValue)
                             onConfirmation()
                         },
                         modifier = Modifier.padding(8.dp),

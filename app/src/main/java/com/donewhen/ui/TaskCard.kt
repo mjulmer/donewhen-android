@@ -16,15 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.donewhen.data.TodoEntity
+import com.donewhen.data.TaskEntity
 import java.time.LocalDate
 
 @Composable
 fun TaskCard(
-    item: TodoEntity,
-    viewModel: TodoViewModel,
+    item: TaskEntity,
+    viewModel: TaskViewModel,
     useTwoColumnDisplay: Boolean,
-    setSelectedTask: (TodoEntity?) -> Unit
+    setSelectedTask: (TaskEntity?) -> Unit
 ) {
     Card(
         elevation = CardDefaults.cardElevation(

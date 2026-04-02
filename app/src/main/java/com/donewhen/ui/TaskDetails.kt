@@ -3,10 +3,10 @@ package com.donewhen.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.donewhen.data.TodoEntity
+import com.donewhen.data.TaskEntity
 
 @Composable
-fun TaskDetails(selectedTask: TodoEntity?) {
+fun TaskDetails(selectedTask: TaskEntity?) {
     if (selectedTask == null) {
         Text("Select any task to see details")
         return

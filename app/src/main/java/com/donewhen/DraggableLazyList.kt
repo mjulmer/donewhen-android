@@ -47,9 +47,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.donewhen.data.TodoEntity
+import com.donewhen.data.TaskEntity
 import com.donewhen.ui.TaskCard
-import com.donewhen.ui.TodoViewModel
+import com.donewhen.ui.TaskViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -62,17 +62,17 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun LazyColumnDragAndDropDemo(
-    viewModel: TodoViewModel,
+    viewModel: TaskViewModel,
     useTwoColumnDisplay: Boolean,
-    setSelectedTask: (TodoEntity?) -> Unit = {}
+    setSelectedTask: (TaskEntity?) -> Unit = {}
 ) {
     val categories = viewModel.categoriesState.collectAsStateWithLifecycle().value
-    val allTodos = viewModel.tasksState.collectAsStateWithLifecycle().value
+    val allTasks = viewModel.tasksState.collectAsStateWithLifecycle().value
     if (categories.isEmpty()) {
         return
     }
     println(categories)
-    println(allTodos)
+    println(allTasks)
     val uncategorizedTasks = categories[0].tasks.taskIds
     // TODO: don't use remember for the state except to track positions during
     // drag.
@@ -95,7 +95,7 @@ fun LazyColumnDragAndDropDemo(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         itemsIndexed(list, key = { _, item -> item }) { index, item ->
-            allTodos.find { it.id == item }?.let { task ->
+            allTasks.find { it.id == item }?.let { task ->
                 DraggableItem(dragDropState, index) { isDragging ->
                     TaskCard(task, viewModel, useTwoColumnDisplay, setSelectedTask)
                 }

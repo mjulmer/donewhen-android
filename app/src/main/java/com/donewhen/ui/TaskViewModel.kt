@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.donewhen.data.CategoryEntity
-import com.donewhen.data.TodoEntity
-import com.donewhen.data.TodoRepository
+import com.donewhen.data.TaskEntity
+import com.donewhen.data.TaskRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,12 +17,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-class TodoViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository = TodoRepository(application)
+class TaskViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = TaskRepository(application)
 
     private val coroutineScope = CoroutineScope(Job())
 
-    val tasksState: StateFlow<List<TodoEntity>> = repository.getTodos().stateIn(
+    val tasksState: StateFlow<List<TaskEntity>> = repository.getTasks().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(),
         initialValue = emptyList()
@@ -34,9 +34,9 @@ class TodoViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptyList()
     )
 
-    fun addTodo(todo: String) {
+    fun addTask(task: String) {
         coroutineScope.launch {
-            repository.addNewTodo(todo, "uncategorized")
+            repository.addNewTask(task, "uncategorized")
         }
     }
 
@@ -57,7 +57,7 @@ class TodoViewModel(application: Application) : AndroidViewModel(application) {
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return TodoViewModel(application) as T
+                    return TaskViewModel(application) as T
                 }
             }
     }

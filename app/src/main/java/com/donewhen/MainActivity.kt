@@ -24,20 +24,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import com.donewhen.data.TodoEntity
+import com.donewhen.data.TaskEntity
 import com.donewhen.ui.NewTaskDialog
 import com.donewhen.ui.TaskDetails
-import com.donewhen.ui.TodoViewModel
-import com.donewhen.ui.theme.TodoneTheme
+import com.donewhen.ui.TaskViewModel
+import com.donewhen.ui.theme.DonewhenTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val viewModel: TodoViewModel by viewModels()
+        val viewModel: TaskViewModel by viewModels()
 
         enableEdgeToEdge()
         setContent {
-            TodoneTheme {
+            DonewhenTheme {
                 AppScreen(viewModel)
             }
         }
@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppScreen(viewModel: TodoViewModel) {
+fun AppScreen(viewModel: TaskViewModel) {
     var showDialog by remember { mutableStateOf(false) }
     val windowSizeClass =
         currentWindowAdaptiveInfo(supportLargeAndXLargeWidth = true).windowSizeClass
@@ -54,7 +54,7 @@ fun AppScreen(viewModel: TodoViewModel) {
             WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
         )
 
-    var selectedTask by remember { mutableStateOf<TodoEntity?>(null) }
+    var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
     Scaffold(
         modifier = Modifier
             .fillMaxSize()

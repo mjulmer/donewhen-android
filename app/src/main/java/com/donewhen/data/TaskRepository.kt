@@ -26,8 +26,8 @@ data class TasksHolder(
     val taskIds: List<String>,
 )
 
-@Entity(tableName = "todo_data")
-data class TodoEntity(
+@Entity(tableName = "task_data")
+data class TaskEntity(
     @PrimaryKey val id: String,
     val text: String,
     val notes: String,
@@ -73,15 +73,15 @@ class Converters {
 }
 
 @Dao
-interface TodoDao {
-    @Query("SELECT * FROM todo_data")
-    fun getAllTodos(): Flow<List<TodoEntity>>
+interface TaskDao {
+    @Query("SELECT * FROM task_data")
+    fun getAllTasks(): Flow<List<TaskEntity>>
 
-    @Query("SELECT * FROM todo_data WHERE id = :id")
-    fun getTodo(id: String): TodoEntity
+    @Query("SELECT * FROM task_data WHERE id = :id")
+    fun getTask(id: String): TaskEntity
 
     @Upsert
-    fun upsertTodo(vararg todos: TodoEntity)
+    fun upsertTask(vararg tasks: TaskEntity)
 }
 
 @Dao
@@ -96,17 +96,17 @@ interface CategoryDao {
     fun upsertCategory(categoryEntity: CategoryEntity)
 }
 
-class TodoRepository(val context: Context) {
+class TaskRepository(val context: Context) {
     // TODO: export schema once the schema is finalized
     // https://stackoverflow.com/questions/44322178/room-schema-export-directory-is-not-provided-to-the-annotation-processor-so-we
     @Database(
-        entities = [TodoEntity::class, CategoryEntity::class],
+        entities = [TaskEntity::class, CategoryEntity::class],
         version = 1,
         exportSchema = false
     )
     @TypeConverters(Converters::class)
     abstract class AppDatabase : RoomDatabase() {
-        abstract fun todoDao(): TodoDao
+        abstract fun taskDao(): TaskDao
         abstract fun categoryDao(): CategoryDao
     }
 
@@ -115,19 +115,19 @@ class TodoRepository(val context: Context) {
         AppDatabase::class.java, "database-name"
     ).build()
 
-    val todoDao = db.todoDao()
+    val taskDao = db.taskDao()
     val categoryDao = db.categoryDao()
 
-    fun getTodos(): Flow<List<TodoEntity>> {
-        return todoDao.getAllTodos()
+    fun getTasks(): Flow<List<TaskEntity>> {
+        return taskDao.getAllTasks()
     }
 
-    fun addNewTodo(newTodoText: String, categoryid: String) {
+    fun addNewTask(newTaskText: String, categoryid: String) {
         val newUUID = UUID.randomUUID().toString()
-        todoDao.upsertTodo(
-            TodoEntity(
+        taskDao.upsertTask(
+            TaskEntity(
                 newUUID,
-                newTodoText,
+                newTaskText,
                 "",
                 DatesHolder(emptyList())
             )
@@ -138,8 +138,8 @@ class TodoRepository(val context: Context) {
     }
 
     fun addDate(id: String, date: LocalDate) {
-        val task = todoDao.getTodo(id)
-        todoDao.upsertTodo(task.copy(datescompleted = DatesHolder(task.datescompleted.dates + date)))
+        val task = taskDao.getTask(id)
+        taskDao.upsertTask(task.copy(datescompleted = DatesHolder(task.datescompleted.dates + date)))
     }
 
     fun getCategories(): Flow<List<CategoryEntity>> {
