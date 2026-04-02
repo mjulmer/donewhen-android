@@ -1,4 +1,4 @@
-package com.todone.ui
+package com.donewhen.ui
 
 
 import android.app.Application
@@ -6,9 +6,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.todone.data.CategoryEntity
-import com.todone.data.TodoEntity
-import com.todone.data.TodoRepository
+import com.donewhen.data.CategoryEntity
+import com.donewhen.data.TodoEntity
+import com.donewhen.data.TodoRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted

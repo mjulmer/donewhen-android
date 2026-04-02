@@ -1,10 +1,12 @@
-package com.todone
+package com.donewhen
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -22,9 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import com.todone.ui.NewTaskDialog
-import com.todone.ui.TodoViewModel
-import com.todone.ui.theme.TodoneTheme
+import com.donewhen.data.TodoEntity
+import com.donewhen.ui.NewTaskDialog
+import com.donewhen.ui.TaskDetails
+import com.donewhen.ui.TodoViewModel
+import com.donewhen.ui.theme.TodoneTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +53,8 @@ fun AppScreen(viewModel: TodoViewModel) {
         windowSizeClass.isWidthAtLeastBreakpoint(
             WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
         )
+
+    var selectedTask by remember { mutableStateOf<TodoEntity?>(null) }
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -69,7 +75,17 @@ fun AppScreen(viewModel: TodoViewModel) {
                 showDialog = false
             })
         }
-
-        LazyColumnDragAndDropDemo(viewModel, useTwoColumnDisplay)
+        if (useTwoColumnDisplay) {
+            Row(Modifier.padding(top = 10.dp)) {
+                Column(Modifier.weight(2f)) {
+                    LazyColumnDragAndDropDemo(viewModel, useTwoColumnDisplay, { selectedTask = it })
+                }
+                Column(Modifier.weight(1f)) {
+                    TaskDetails(selectedTask)
+                }
+            }
+        } else {
+            LazyColumnDragAndDropDemo(viewModel, useTwoColumnDisplay)
+        }
     }
 }

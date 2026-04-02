@@ -1,4 +1,4 @@
-package com.todone.ui
+package com.donewhen.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

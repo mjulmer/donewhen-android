@@ -1,4 +1,4 @@
-package com.todone.ui.theme
+package com.donewhen.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

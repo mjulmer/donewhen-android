@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.todone
+package com.donewhen
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -47,8 +47,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.todone.ui.TaskCard
-import com.todone.ui.TodoViewModel
+import com.donewhen.data.TodoEntity
+import com.donewhen.ui.TaskCard
+import com.donewhen.ui.TodoViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -60,7 +61,11 @@ import kotlinx.coroutines.launch
  */
 
 @Composable
-fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boolean) {
+fun LazyColumnDragAndDropDemo(
+    viewModel: TodoViewModel,
+    useTwoColumnDisplay: Boolean,
+    setSelectedTask: (TodoEntity?) -> Unit = {}
+) {
     val categories = viewModel.categoriesState.collectAsStateWithLifecycle().value
     val allTodos = viewModel.tasksState.collectAsStateWithLifecycle().value
     if (categories.isEmpty()) {
@@ -92,7 +97,7 @@ fun LazyColumnDragAndDropDemo(viewModel: TodoViewModel, useTwoColumnDisplay: Boo
         itemsIndexed(list, key = { _, item -> item }) { index, item ->
             allTodos.find { it.id == item }?.let { task ->
                 DraggableItem(dragDropState, index) { isDragging ->
-                    TaskCard(task, viewModel, useTwoColumnDisplay)
+                    TaskCard(task, viewModel, useTwoColumnDisplay, setSelectedTask)
                 }
             }
         }

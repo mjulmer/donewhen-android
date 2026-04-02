@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "todone"
+rootProject.name = "donewhen"
 include(":app")
  

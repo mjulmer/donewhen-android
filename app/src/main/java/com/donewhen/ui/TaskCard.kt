@@ -1,4 +1,4 @@
-package com.todone.ui
+package com.donewhen.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,15 +16,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.todone.data.TodoEntity
+import com.donewhen.data.TodoEntity
 import java.time.LocalDate
 
 @Composable
-fun TaskCard(item: TodoEntity, viewModel: TodoViewModel, useTwoColumnDisplay: Boolean) {
+fun TaskCard(
+    item: TodoEntity,
+    viewModel: TodoViewModel,
+    useTwoColumnDisplay: Boolean,
+    setSelectedTask: (TodoEntity?) -> Unit
+) {
     Card(
         elevation = CardDefaults.cardElevation(
             defaultElevation = 0.dp, draggedElevation = 4.dp
-        )
+        ),
+        onClick = { setSelectedTask(item) },
     ) {
         Row {
             // TODO: add a nice animation on click
@@ -49,7 +55,12 @@ fun TaskCard(item: TodoEntity, viewModel: TodoViewModel, useTwoColumnDisplay: Bo
                 }
             }
             if (useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
-                Text(item.datescompleted.dates.last().toString())
+                Text(
+                    item.datescompleted.dates.last().toString(),
+                    Modifier
+                        .align(Alignment.CenterVertically)
+                        .padding(end = 15.dp)
+                )
             }
             if (!useTwoColumnDisplay) {
                 IconButton(
