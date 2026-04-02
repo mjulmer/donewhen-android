@@ -17,7 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.donewhen.data.TaskEntity
+import com.donewhen.util.userReadableDateFormatter
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
 
 @Composable
 fun TaskCard(
@@ -56,7 +59,7 @@ fun TaskCard(
             }
             if (useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
                 Text(
-                    item.datescompleted.dates.last().toString(),
+                    userReadableDateFormatter(item.datescompleted.dates.last()),
                     Modifier
                         .align(Alignment.CenterVertically)
                         .padding(end = 15.dp)
@@ -76,3 +79,4 @@ fun TaskCard(
         }
     }
 }
+
