@@ -47,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.donewhen.data.CategoryEntity
 import com.donewhen.data.TaskEntity
 import com.donewhen.ui.TaskCard
 import com.donewhen.ui.TaskViewModel
@@ -60,32 +61,33 @@ import kotlinx.coroutines.launch
  * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/foundation/foundation/integration-tests/foundation-demos/src/main/java/androidx/compose/foundation/demos/LazyColumnDragAndDropDemo.kt
  */
 
+
+/**
+ * Renders a list.
+ *
+ * Params:
+ * contentIds: The list of items to be rendered. Each item is represented by its ID and needs to be
+ *   "rehydrated" by comparing that ID with the list of entities from the data model.
+ * onListChange: Callback to take care of side effects when the list is reordered.
+ * cardProvider: Function that takes a data representation of an item in the list and renders that
+ *   item. Right now, this only supports TaskEntities, it will be generalized later.
+ */
 @Composable
 fun DraggableLazyList(
-    viewModel: TaskViewModel,
-    useTwoColumnDisplay: Boolean,
-    setSelectedTask: (TaskEntity?) -> Unit = {}
+    contentIds: List<String>,
+    onListChange: (List<String>) -> Unit = {},
+    cardProvider: @Composable (String) -> Unit
 ) {
-    val categories = viewModel.categoriesState.collectAsStateWithLifecycle().value
-    val allTasks = viewModel.tasksState.collectAsStateWithLifecycle().value
-    if (categories.isEmpty()) {
-        return
-    }
-    println(categories)
-    println(allTasks)
-    val uncategorizedTasks = categories[0].tasks.taskIds
     // TODO: don't use remember for the state except to track positions during
     // drag.
-    var list by remember { mutableStateOf(uncategorizedTasks) }
-    LaunchedEffect(uncategorizedTasks) { list = uncategorizedTasks }
-
+    var list by remember { mutableStateOf(contentIds) }
+    LaunchedEffect(contentIds) { list = contentIds }
 
     val listState = rememberLazyListState()
     val dragDropState =
         rememberDragDropState(listState) { fromIndex, toIndex ->
             list = list.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-            // TODO pull this out into a lambda that the draggable list takes as a parameter
-            viewModel.updateTaskOrder(categories[0].id, list)
+            onListChange(list)
         }
 
     LazyColumn(
@@ -95,10 +97,8 @@ fun DraggableLazyList(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         itemsIndexed(list, key = { _, item -> item }) { index, item ->
-            allTasks.find { it.id == item }?.let { task ->
-                DraggableItem(dragDropState, index) { isDragging ->
-                    TaskCard(task, viewModel, useTwoColumnDisplay, setSelectedTask)
-                }
+            DraggableItem(dragDropState, index) { isDragging ->
+                cardProvider(item)
             }
         }
     }
