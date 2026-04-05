@@ -61,7 +61,7 @@ import kotlinx.coroutines.launch
  */
 
 @Composable
-fun LazyColumnDragAndDropDemo(
+fun DraggableLazyList(
     viewModel: TaskViewModel,
     useTwoColumnDisplay: Boolean,
     setSelectedTask: (TaskEntity?) -> Unit = {}

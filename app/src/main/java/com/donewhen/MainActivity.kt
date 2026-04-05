@@ -27,6 +27,7 @@ import androidx.window.core.layout.WindowSizeClass
 import com.donewhen.data.TaskEntity
 import com.donewhen.ui.NewTaskDialog
 import com.donewhen.ui.TaskDetails
+import com.donewhen.ui.TaskList
 import com.donewhen.ui.TaskViewModel
 import com.donewhen.ui.theme.DonewhenTheme
 
@@ -59,6 +60,8 @@ fun AppScreen(viewModel: TaskViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .padding(top = 10.dp),
+        // TODO move outside of scaffold so it shows in the task list
+        // right now it's on the details page which is less intuitive
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
@@ -78,14 +81,14 @@ fun AppScreen(viewModel: TaskViewModel) {
         if (useTwoColumnDisplay) {
             Row(Modifier.padding(top = 10.dp)) {
                 Column(Modifier.weight(2f)) {
-                    LazyColumnDragAndDropDemo(viewModel, useTwoColumnDisplay, { selectedTask = it })
+                    TaskList(viewModel, useTwoColumnDisplay, { selectedTask = it })
                 }
                 Column(Modifier.weight(1f)) {
                     TaskDetails(selectedTask)
                 }
             }
         } else {
-            LazyColumnDragAndDropDemo(viewModel, useTwoColumnDisplay)
+            TaskList(viewModel, useTwoColumnDisplay)
         }
     }
 }
