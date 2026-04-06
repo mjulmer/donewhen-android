@@ -9,7 +9,7 @@ import com.donewhen.data.TaskEntity
 fun TaskList(
     viewModel: TaskViewModel,
     useTwoColumnDisplay: Boolean,
-    setSelectedTask: (TaskEntity?) -> Unit = {}
+    setSelectedTask: (String?) -> Unit = {}
 ) {
     val categories = viewModel.categoriesState.collectAsStateWithLifecycle().value
     if (categories.isEmpty()) {

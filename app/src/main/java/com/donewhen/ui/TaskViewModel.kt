@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.donewhen.data.CategoryEntity
+import com.donewhen.data.DatesHolder
 import com.donewhen.data.TaskEntity
 import com.donewhen.data.TaskRepository
 import kotlinx.coroutines.CoroutineScope
@@ -34,9 +35,23 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptyList()
     )
 
+    fun getTask(id: String): StateFlow<TaskEntity> {
+        return repository.getTask(id).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(),
+            initialValue = TaskEntity("", "", "", DatesHolder(emptyList()))
+        )
+    }
+
     fun addTask(task: String) {
         coroutineScope.launch {
             repository.addNewTask(task, "uncategorized")
+        }
+    }
+
+    fun editTask(task: TaskEntity, oldCategoryId: String? = null, newCategoryId: String? = null) {
+        coroutineScope.launch {
+            repository.editTask(task, oldCategoryId, newCategoryId)
         }
     }
 

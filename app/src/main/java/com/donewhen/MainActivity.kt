@@ -20,9 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import com.donewhen.data.TaskEntity
 import com.donewhen.ui.NewTaskDialog
@@ -47,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppScreen(viewModel: TaskViewModel) {
-    var showDialog by remember { mutableStateOf(false) }
+    var showNewTaskDialog by remember { mutableStateOf(false) }
     val windowSizeClass =
         currentWindowAdaptiveInfo(supportLargeAndXLargeWidth = true).windowSizeClass
     val useTwoColumnDisplay =
@@ -55,7 +57,7 @@ fun AppScreen(viewModel: TaskViewModel) {
             WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
         )
 
-    var selectedTask by remember { mutableStateOf<TaskEntity?>(null) }
+    var selectedTask: String? by rememberSaveable { mutableStateOf(null) }
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -65,7 +67,7 @@ fun AppScreen(viewModel: TaskViewModel) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    showDialog = true
+                    showNewTaskDialog = true
                 },
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 0.dp),
 
@@ -73,9 +75,9 @@ fun AppScreen(viewModel: TaskViewModel) {
                 Icon(Icons.Filled.Add, "Floating action button.")
             }
         }) { innerPadding ->
-        if (showDialog) {
-            NewTaskDialog(viewModel, { showDialog = false }, {
-                showDialog = false
+        if (showNewTaskDialog) {
+            NewTaskDialog(viewModel, { showNewTaskDialog = false }, {
+                showNewTaskDialog = false
             })
         }
         if (useTwoColumnDisplay) {
@@ -84,7 +86,15 @@ fun AppScreen(viewModel: TaskViewModel) {
                     TaskList(viewModel, useTwoColumnDisplay, { selectedTask = it })
                 }
                 Column(Modifier.weight(1f)) {
-                    TaskDetails(selectedTask)
+                    val taskDetails: TaskEntity? =
+                        selectedTask?.let {
+                            viewModel.getTask(it)
+                                .collectAsStateWithLifecycle().value
+                        }
+                    TaskDetails(
+                        taskDetails,
+                        viewModel
+                    )
                 }
             }
         } else {

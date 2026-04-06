@@ -80,6 +80,9 @@ interface TaskDao {
     @Query("SELECT * FROM task_data WHERE id = :id")
     fun getTask(id: String): TaskEntity
 
+    @Query("SELECT * FROM task_data WHERE id = :id")
+    fun getTaskFlow(id: String): Flow<TaskEntity>
+
     @Upsert
     fun upsertTask(vararg tasks: TaskEntity)
 }
@@ -122,6 +125,10 @@ class TaskRepository(val context: Context) {
         return taskDao.getAllTasks()
     }
 
+    fun getTask(id: String): Flow<TaskEntity> {
+        return taskDao.getTaskFlow(id)
+    }
+
     fun addNewTask(newTaskText: String, categoryid: String) {
         val newUUID = UUID.randomUUID().toString()
         taskDao.upsertTask(
@@ -135,6 +142,17 @@ class TaskRepository(val context: Context) {
         val category = getCategoryOrDefault(categoryid)
         categoryDao.upsertCategory(category.copy(tasks = TasksHolder(category.tasks.taskIds + newUUID)))
 
+    }
+
+    fun editTask(taskEntity: TaskEntity, oldCategoryId: String?, newCategoryId: String?) {
+        taskDao.upsertTask(taskEntity)
+        if (newCategoryId != null) {
+            changeTaskCategory(taskEntity.id, oldCategoryId, newCategoryId)
+        }
+    }
+
+    fun changeTaskCategory(taskId: String, oldCategoryId: String?, newCategoryId: String) {
+        // TODO implement
     }
 
     fun addDate(id: String, date: LocalDate) {
