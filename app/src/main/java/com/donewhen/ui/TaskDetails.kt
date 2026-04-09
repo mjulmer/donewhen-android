@@ -24,12 +24,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.donewhen.data.TaskEntity
 import com.donewhen.util.userReadableDateFormatter
 
 @Composable
-fun TaskDetails(selectedTask: TaskEntity?, viewModel: TaskViewModel) {
+fun TaskDetails(viewModel: TaskViewModel) {
     var showEditMode by remember { mutableStateOf(false) }
+    var selectedTask = viewModel.selectedTaskState.collectAsStateWithLifecycle()?.value
+
     if (selectedTask == null) {
         Text("Select any task to see details")
         return
@@ -119,6 +122,7 @@ fun TaskDetailsEdit(
                             userReadableDateFormatter(date),
                         )
                     }
+                    // TODO the delete button needs to actually work
                     IconButton({}, modifier = Modifier.align(Alignment.CenterVertically)) {
                         Icon(Icons.Filled.Delete, "Delete date")
                     }

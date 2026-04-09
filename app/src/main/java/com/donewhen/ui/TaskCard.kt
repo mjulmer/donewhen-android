@@ -26,15 +26,14 @@ import java.time.format.DateTimeFormatter
 fun TaskCard(
     item: TaskEntity,
     viewModel: TaskViewModel,
-    useTwoColumnDisplay: Boolean,
-    setSelectedTask: (String?) -> Unit
+    useTwoColumnDisplay: Boolean
 ) {
     // TODO items with date can be wider than items without date
     Card(
         elevation = CardDefaults.cardElevation(
             defaultElevation = 0.dp, draggedElevation = 4.dp
         ),
-        onClick = { setSelectedTask(item.id) },
+        onClick = { viewModel.setSelectedTask(item.id) },
     ) {
         Row {
             // TODO: add a nice animation on click

@@ -8,8 +8,7 @@ import com.donewhen.data.TaskEntity
 @Composable
 fun TaskList(
     viewModel: TaskViewModel,
-    useTwoColumnDisplay: Boolean,
-    setSelectedTask: (String?) -> Unit = {}
+    useTwoColumnDisplay: Boolean
 ) {
     val categories = viewModel.categoriesState.collectAsStateWithLifecycle().value
     if (categories.isEmpty()) {
@@ -24,7 +23,7 @@ fun TaskList(
             viewModel.updateTaskOrder(category.id, list)
         }) { taskId ->
         allTasks.find { it.id == taskId }?.let { task ->
-            TaskCard(task, viewModel, useTwoColumnDisplay, setSelectedTask)
+            TaskCard(task, viewModel, useTwoColumnDisplay)
         }
     }
 }
