@@ -2,6 +2,8 @@ package com.donewhen.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -28,14 +30,13 @@ fun TaskCard(
     viewModel: TaskViewModel,
     useTwoColumnDisplay: Boolean
 ) {
-    // TODO items with date can be wider than items without date
     Card(
         elevation = CardDefaults.cardElevation(
             defaultElevation = 0.dp, draggedElevation = 4.dp
         ),
         onClick = { viewModel.setSelectedTask(item.id) },
     ) {
-        Row {
+        Row(Modifier.fillMaxWidth(1.0f)) {
             // TODO: add a nice animation on click
             Checkbox(
                 checked = false,
@@ -44,8 +45,7 @@ fun TaskCard(
             )
             Column(
                 Modifier
-                    .fillMaxWidth(0.8f)
-                    .padding(20.dp)
+                    .padding(start = 15.dp, end = 20.dp, top = 20.dp, bottom = 20.dp)
             ) {
                 Text(
                     item.text,
@@ -58,6 +58,7 @@ fun TaskCard(
                 }
             }
             if (useTwoColumnDisplay && !item.datescompleted.dates.isEmpty()) {
+                Spacer(Modifier.weight(1f))
                 Text(
                     userReadableDateFormatter(item.datescompleted.dates.last()),
                     Modifier

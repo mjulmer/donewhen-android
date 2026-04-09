@@ -78,7 +78,7 @@ fun AppScreen(viewModel: TaskViewModel) {
         }
         if (useTwoColumnDisplay) {
             Row(Modifier.padding(top = 10.dp)) {
-                Column(Modifier.weight(2f)) {
+                Column(Modifier.weight(1f)) {
                     TaskList(viewModel, useTwoColumnDisplay)
                 }
                 Column(Modifier.weight(1f)) {
