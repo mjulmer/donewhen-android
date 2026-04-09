@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -25,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.donewhen.data.DatesHolder
 import com.donewhen.data.TaskEntity
 import com.donewhen.util.userReadableDateFormatter
 
@@ -85,7 +87,9 @@ fun TaskDetailsEdit(
     viewModel: TaskViewModel,
     disableEditMode: () -> Unit
 ) {
+    // These should be rememberSaveable but you'll have to make them parcelable
     var editedTask by remember { mutableStateOf(selectedTask.copy()) }
+    var editedDatesList by remember { mutableStateOf(selectedTask.datescompleted.dates) }
     if (selectedTask == null) {
         Text("Select any task to see details")
         return
@@ -112,7 +116,7 @@ fun TaskDetailsEdit(
 
         // TODO add a "new date" button with date picker
         LazyColumn {
-            items(selectedTask.datescompleted.dates) { date ->
+            itemsIndexed(editedDatesList) { index, date ->
                 Row() {
                     Column(
                         Modifier
@@ -122,8 +126,15 @@ fun TaskDetailsEdit(
                             userReadableDateFormatter(date),
                         )
                     }
-                    // TODO the delete button needs to actually work
-                    IconButton({}, modifier = Modifier.align(Alignment.CenterVertically)) {
+                    IconButton(
+                        {
+                            editedDatesList = editedDatesList.toMutableList()
+                                .filterIndexed { filterIndex, item -> filterIndex != index }
+                            editedTask =
+                                editedTask.copy(datescompleted = DatesHolder(editedDatesList))
+                        },
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    ) {
                         Icon(Icons.Filled.Delete, "Delete date")
                     }
                 }
